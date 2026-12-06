@@ -1,6 +1,6 @@
-const CACHE = 'bashur-v3';
-const FILES = ['./', 'index.html', 'styles.css?v=3', 'app.js?v=3', 'manifest.webmanifest',
-  'img/logo.jpg', 'img/icon-192.png', 'img/icon-512.png',
+const CACHE = 'bashur-v4';
+const FILES = ['./', 'index.html', 'styles.css?v=4', 'app.js?v=4', 'manifest.webmanifest',
+  'img/logo.jpg', 'img/icon-192.png', 'img/icon-512.png', 'img/icon-maskable-192.png', 'img/icon-maskable-512.png',
   'img/dr-lanja.jpg', 'img/dr-jaafar.jpg', 'img/dr-dana.jpg', 'img/dr-amir.jpg'];
 
 self.addEventListener('install', e => {

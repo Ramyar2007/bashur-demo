@@ -168,6 +168,8 @@ const T = {
     reqs: 'داواکاری', pendingCount: 'چاوەڕێ', bookingFor: 'کات بۆ', newBadge: 'نوێ',
     staffConfirmed: 'کاتەکە پشتڕاستکرایەوە', staffArrived: 'نەخۆش گەیشت', openNow: 'کراوەیە',
     footer: 'شاری پزیشکیی باشوور · ئاستێکی جیهانی لە سلێمانی', hotlineCall: 'پەیوەندی بە هێڵی گەرم',
+    installTitle: 'ئەپی باشوور دابمەزرێنە', installSub: 'ڕاستەوخۆ لەسەر شاشەی مۆبایلەکەت، وەک ئەپێکی ڕاستەقینە', install: 'دامەزراندن', installed: 'ئەپەکە دامەزرا', installHow: 'چۆن دایدەمەزرێنیت', gotIt: 'باشە',
+    iosStep1: 'لە Safari دوگمەی هاوبەشکردن (Share) دابگرە', iosStep2: '«Add to Home Screen» هەڵبژێرە', andStep1: 'لە Chrome دوگمەی ⋮ لە سەرەوە دابگرە', andStep2: '«Install app» یان «Add to Home screen» هەڵبژێرە',
   },
   ar: {
     appName: 'مدينة باشور الطبية', tagline: 'مستوى عالمي في السليمانية',
@@ -209,6 +211,8 @@ const T = {
     reqs: 'طلب', pendingCount: 'بالانتظار', bookingFor: 'موعد لـ', newBadge: 'جديد',
     staffConfirmed: 'تم تأكيد الموعد', staffArrived: 'تم تسجيل الحضور', openNow: 'مفتوح',
     footer: 'مدينة باشور الطبية · مستوى عالمي في السليمانية', hotlineCall: 'اتصل بالخط الساخن',
+    installTitle: 'ثبّت تطبيق باشور', installSub: 'على شاشة هاتفك مباشرة، مثل أي تطبيق', install: 'تثبيت', installed: 'تم تثبيت التطبيق', installHow: 'طريقة التثبيت', gotIt: 'حسناً',
+    iosStep1: 'اضغط زر المشاركة (Share) في Safari', iosStep2: 'اختر «Add to Home Screen»', andStep1: 'في Chrome اضغط ⋮ في الأعلى', andStep2: 'اختر «Install app» أو «Add to Home screen»',
   },
   en: {
     appName: 'Bashur Medical City', tagline: 'World-class care in Sulaymaniyah',
@@ -250,6 +254,8 @@ const T = {
     reqs: 'requests', pendingCount: 'pending', bookingFor: 'Booking for', newBadge: 'New',
     staffConfirmed: 'Appointment confirmed', staffArrived: 'Patient checked in', openNow: 'Open',
     footer: 'Bashur Medical City · World-class care in Sulaymaniyah', hotlineCall: 'Call the hotline',
+    installTitle: 'Install the Bashur app', installSub: 'Right on your home screen, like a real app', install: 'Install', installed: 'App installed', installHow: 'How to install', gotIt: 'Got it',
+    iosStep1: 'Tap the Share button in Safari', iosStep2: 'Choose “Add to Home Screen”', andStep1: 'In Chrome, tap ⋮ at the top', andStep2: 'Choose “Install app” or “Add to Home screen”',
   }
 };
 const DAY_NAMES = {
@@ -305,6 +311,9 @@ const P = {
   water: '<path d="M7 16.3c2.2 0 4-1.8 4-4 0-1.1-.6-2.2-1.7-3.1S7.3 7 7 5.5c-.3 1.5-1.2 2.9-2.3 3.8S3 11.1 3 12.3c0 2.2 1.8 4 4 4Z"/><path d="M12.6 6.6A11 11 0 0 0 14 3c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a7 7 0 0 1-11.9 4.9"/>',
   bed: '<path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/>',
   info: '<circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4.5M12 8h0"/>',
+  download: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+  share: '<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/>',
+  dots: '<circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/>',
 };
 const ic = (n, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ''}</svg>`;
 const MOUNT = `<svg class="mount" viewBox="0 0 200 120" fill="currentColor" aria-hidden="true"><path d="M0 120 70 30l30 38 25-28 75 80Z"/></svg>`;
@@ -323,6 +332,10 @@ const state = {
   query: '',
   draft: null,
 };
+let deferredPrompt = null;
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const installDismissed = () => { try { return sessionStorage.getItem('bmc_install_x') === '1'; } catch { return false; } };
 const t = k => (T[state.lang] && T[state.lang][k]) || T.en[k] || k;
 const L = o => (o && (o[state.lang] || o.en)) || '';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -463,7 +476,18 @@ function viewHome() {
       <a class="info-line" href="${telHref(HOSPITAL.phones[0])}">${ic('phone')}<div class="t"><b>${esc(t('hotline'))}</b><span class="ltr">${HOSPITAL.phones[0]}</span></div>${ic('chev', 'chev')}</a>
     </div>
   </section>
-  <div class="foot">${esc(t('footer'))}</div>`;
+  <div class="foot">${esc(t('footer'))}</div>
+  ${installBanner()}`;
+}
+
+function installBanner() {
+  if (isStandalone() || installDismissed()) return '';
+  return `<div class="install-bar" role="region" aria-label="${esc(t('installTitle'))}">
+    <img src="img/icon-192.png" alt="">
+    <div class="ib-t"><b>${esc(t('installTitle'))}</b><span>${esc(t('installSub'))}</span></div>
+    <button class="btn btn-primary ib-go" data-act="install">${ic('download')}${esc(t('install'))}</button>
+    <button class="ib-x" data-act="installClose" aria-label="Close">${ic('x')}</button>
+  </div>`;
 }
 
 function searchResults(q) {
@@ -692,6 +716,7 @@ function viewHospital() {
       <a class="btn btn-soft" href="${HOSPITAL.facebook}" target="_blank" rel="noopener">${ic('fb')}Facebook</a>
     </div>
   </section>
+  ${isStandalone() ? '' : `<section class="section"><button class="info-card info-line" style="width:100%;text-align:start" data-act="install">${ic('download')}<div class="t"><b>${esc(t('installTitle'))}</b><span>${esc(t('installSub'))}</span></div>${ic('chev', 'chev')}</button></section>`}
   <section class="section">
     <a class="info-card info-line" href="#/staff">${ic('users')}<div class="t"><b>${esc(t('staffView'))}</b><span>${esc(t('staffNote'))}</span></div>${ic('chev', 'chev')}</a>
   </section>
@@ -865,6 +890,22 @@ document.addEventListener('click', e => {
         <button class="btn btn-block mt8" data-act="close">${esc(t('keep'))}</button>`);
       break;
     case 'close': closeSheet(); break;
+    case 'install':
+      if (deferredPrompt) {
+        const p = deferredPrompt; deferredPrompt = null;
+        p.prompt();
+        p.userChoice.then(c => { if (c.outcome === 'accepted') toast(t('installed')); render(true); }).catch(() => {});
+      } else {
+        const steps = isIOS ? [['share', t('iosStep1')], ['calPlus', t('iosStep2')]] : [['dots', t('andStep1')], ['download', t('andStep2')]];
+        openSheet(`<h3>${esc(t('installHow'))}</h3><p class="muted small">${esc(t('installSub'))}</p>
+          ${steps.map(([i, txt], n) => `<div class="opt"><span class="step-n">${n + 1}</span><span class="grow">${esc(txt)}</span>${ic(i)}</div>`).join('')}
+          <button class="btn btn-primary btn-block mt16" data-act="close">${esc(t('gotIt'))}</button>`);
+      }
+      break;
+    case 'installClose':
+      try { sessionStorage.setItem('bmc_install_x', '1'); } catch {}
+      document.querySelector('.install-bar')?.remove();
+      break;
     case 'notify':
       if (!state.notify.includes(el.dataset.id)) { state.notify.push(el.dataset.id); LS.set('notify', state.notify); }
       toast(t('notifySaved')); render(true); break;
@@ -920,6 +961,9 @@ window.addEventListener('hashchange', () => {
 window.addEventListener('storage', e => {
   if (e.key === 'bmc_bookings') { state.bookings = LS.get('bookings', []); render(true); }
 });
+
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
+window.addEventListener('appinstalled', () => { deferredPrompt = null; toast(t('installed')); render(true); });
 
 lastHashStack.push(location.hash);
 render();
