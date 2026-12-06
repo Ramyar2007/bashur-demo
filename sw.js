@@ -1,7 +1,7 @@
-const CACHE = 'bashur-v5';
-const FILES = ['./', 'index.html', 'styles.css?v=5', 'app.js?v=5', 'manifest.webmanifest',
+const CACHE = 'bashur-v7';
+const FILES = ['./', 'index.html', 'styles.css?v=7', 'app.js?v=7', 'manifest.webmanifest',
   'img/logo.jpg', 'img/icon-192.png', 'img/icon-512.png', 'img/icon-maskable-192.png', 'img/icon-maskable-512.png',
-  'img/dr-lanja.jpg', 'img/dr-jaafar.jpg', 'img/dr-dana.jpg', 'img/dr-amir.jpg'];
+  'img/dr-lanja.jpg', 'img/dr-jaafar.jpg', 'img/dr-dana.jpg', 'img/dr-amir.jpg', 'img/building.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -20,4 +20,11 @@ self.addEventListener('fetch', e => {
       return res;
     }).catch(() => caches.match(e.request))
   );
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) { if ('focus' in c) { c.navigate ? c.navigate('./#/appts') : null; return c.focus(); } }
+    return self.clients.openWindow('./#/appts');
+  }));
 });
